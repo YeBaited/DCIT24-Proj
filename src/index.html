@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+        <script src="scripts/main.js" defer></script>
+        <title>Home</title>
+    </head>
+    <body class="bg-pink-100">
+        <div class="bg-pink-300 p-1 flex lg:text-2xl text-red-400"> <!-- Topbar container -->
+            <h1 class="font-bold  font-mono">Find your CCATIAN love ❤️</h1>
+
+            <div class="ml-auto font-semibold flex">
+                <div class="rounded-xl font-sans border text-pink-400 w-[6vw] bg-pink-200 text-center mx-1"><a href="index.html">Home</a></div>
+                <div class="rounded-xl font-sans border text-pink-400 w-[6vw] bg-pink-200 text-center mx-1"><a href="login.html">Login</a></div>
+                <div class="rounded-xl font-sans border text-pink-400 w-[6vw] bg-pink-200 text-center mx-1"><a href="register.html">Register</a></div>
+            </div>
+        </div>
+
+
+        <div class="flex justify-center mt-5"> <!-- Posting area container -->
+
+            <div class="py-2 px-4 bg-pink-200 w-[20%] rounded-xl"> <!-- Ummm posting thingy container -->
+
+                <h1 class="text-center font-bold font-mono text-pink-400">Start looking for love?</h1>
+
+                <div class="border border-pink-300 p-1 rounded-xl">
+                    <textarea class="resize-none w-full h-[5vw] text-pink-400 outline-0" placeholder="What do you want the world to know?" id="ContentInput"></textarea>
+                </div>
+                
+
+                <div class="text-center mt-2">
+                    <button class="bg-pink-300 px-6 text-xl rounded-2xl text-pink-400" id="PostButton" onclick="MakePost()">Post as USERNAME</button>
+                </div>
+                
+            </div>
+        </div>
+
+        <div class="mt-5 flex flex-col flex-wrap gap-5" id="PostArea"> <!-- all post sutff idk -->
+            
+            <div class="flex flex-wrap p-2 bg-pink-200 hidden h-fit" id="CardComponent"> <!-- da main card -->
+
+                <div>
+                    <h1 class="username font-semibold text-pink-500">Username - 12/13/2026</h1>
+                    <img class="object-fit h-fit" src="https://media2.giphy.com/media/v1.Y2lkPTc5MGI3NjExbWNkZTltdGZtOTU0YmF0cTd0dnphd3dveGNraGVpc2hjd3Y2dzJiMCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/NcrhM3USM6TABpus85/giphy.gif">
+                </div>
+
+                <div class="flex flex-col">
+                    <p class="mt-[2vh] ml-2 content text-pink-500">Content here </p>   
+                    <div class="mt-auto">
+                        <button class="px-2 border border-red-500 rounded-2xl ml-5 bg-pink-400 text-pink-300 hover:text-pink-700 interestedButton">Interested: 0</button>
+                    </div>
+                </div>
+                
+            </div>
+            
+        </div>
+    </body>
+</html>
+

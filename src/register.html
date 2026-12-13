@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+
+<html lang="en">
+    
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+        <script src="scripts/script.js" defer></script>
+        <title>Register</title>
+    </head>
+    <body class="bg-pink-100">
+
+        <div class="bg-pink-300 p-1 flex lg:text-2xl text-red-400"> <!-- Topbar container -->
+            <h1 class="font-bold  font-mono">Find your CCATIAN love ❤️</h1>
+
+            <div class="ml-auto font-semibold flex">
+                <div class="rounded-xl font-sans border text-pink-400 w-[6vw] bg-pink-200 text-center mx-1"><a href="index.html">Home</a></div>
+                <div class="rounded-xl font-sans border text-pink-400 w-[6vw] bg-pink-200 text-center mx-1"><a href="login.html">Login</a></div>
+                <div class="rounded-xl font-sans border text-pink-400 w-[6vw] bg-pink-200 text-center mx-1"><a href="register.html">Register</a></div>
+            </div>
+        </div>
+
+
+        <div class="flex justify-center mt-5"> <!-- Registration Container-->
+            
+            <div class="bg-pink-300 p-2 rounded-2xl w-[50%] lg:w-[20%] border border-pink-400"> <!-- Registration form area thingy -->
+                <h1 class="font-bold text-2xl text-center text-pink-400">Registration</h1>
+
+
+                <div class="flex mt-1">
+                    <p class="text-right font-semibold w-[35%] text-pink-400 ">Username:</p>
+                    <input class="outline-0 w-full ml-2 border-b border-pink-400 text-pink-500" type="text" id="RegisterUsername" placeholder="Your desired username :)" />
+                </div>
+
+                <div class="flex mt-4">
+                    <p class="text-right font-semibold w-[35%] text-pink-400 ">Password:</p>
+                    <input class="outline-0 w-full ml-2 border-b border-pink-400 text-pink-500" type="password" id="RegisterPassword" placeholder="Your password :#" />
+                </div>
+
+                <div class="flex justify-center">
+                    <button class="mt-2 font-bold bg-pink-200 px-6 rounded-xl text-pink-500" onclick="RegisterButton()">Register!</button>
+                </div>
+
+            </div>
+
+        </div>
+
+        
+    </body>
+
+</html>
