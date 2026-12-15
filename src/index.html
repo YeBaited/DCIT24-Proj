@@ -5,12 +5,16 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-        <script src="scripts/main.js" defer></script>
+        <script src="scripts/main.js" type="module" defer></script>
         <title>Home</title>
     </head>
-    <body class="bg-pink-100">
+
+    <h1 id="PointerFollower" class="absolute text-4xl -z-1 select-none pointer-events-none mt-10">❤️</h1>
+
+    <body class="bg-pink-100 overflow-x-hidden">
+        
         <div class="bg-pink-300 p-1 flex lg:text-2xl text-red-400"> <!-- Topbar container -->
-            <h1 class="font-bold  font-mono">Find your CCATIAN love ❤️</h1>
+            <h1 class="font-bold font-mono" id="MainTitle">JerkBuddy - Find your jerk buddy ❤️</h1>
 
             <div class="ml-auto font-semibold flex">
                 <div class="rounded-xl font-sans border text-pink-400 w-[6vw] bg-pink-200 text-center mx-1"><a href="index.html">Home</a></div>
@@ -21,8 +25,7 @@
 
 
         <div class="flex justify-center mt-5"> <!-- Posting area container -->
-
-            <div class="py-2 px-4 bg-pink-200 w-[20%] rounded-xl"> <!-- Ummm posting thingy container -->
+            <div class="py-2 px-4 bg-pink-200 w-[50%] rounded-xl border border-red-500" id="PostContainer"> <!-- Ummm posting thingy container -->
 
                 <h1 class="text-center font-bold font-mono text-pink-400">Start looking for love?</h1>
 
@@ -31,26 +34,42 @@
                 </div>
                 
 
-                <div class="text-center mt-2">
-                    <button class="bg-pink-300 px-6 text-xl rounded-2xl text-pink-400" id="PostButton" onclick="MakePost()">Post as USERNAME</button>
+                <div class="text-center mt-2 flex">
+                    <button class="bg-pink-300 px-6 text-xl rounded-2xl text-pink-400 active:text-pink-950" id="PostButton">Post as USERNAME</button>
+
+                    <div class="ml-auto flex text-pink-400 bg-pink-300 px-6 text-xl rounded-2xl">
+                        <p class="border-r pr-2 font-semibold">Your gif? </p>
+                        <select id="GifSelector" class="outline-0" id="language">
+                            <option value="js selected">Drakey</option>
+                            <option value="py">Looking for love</option>
+                            <option value="java">Cat</option>
+                            <option value="sql">Sad</option>
+                        </select>
+                    </div>
+                    
                 </div>
                 
             </div>
+            
         </div>
 
-        <div class="mt-5 flex flex-col flex-wrap gap-5" id="PostArea"> <!-- all post sutff idk -->
+        <div class="mt-5 flex flex-col flex-wrap gap-5 [overflow-anchor:none]" id="PostArea"> <!-- all post sutff idk -->
             
-            <div class="flex flex-wrap p-2 bg-pink-200 hidden h-fit" id="CardComponent"> <!-- da main card -->
+            <div class="flex flex-wrap p-2 bg-pink-200 overflow-hidden w-[90vw] rounded-3xl ml-auto mr-auto border border-red-500 hidden" id="CardComponent"> <!-- da main card -->
 
-                <div>
-                    <h1 class="username font-semibold text-pink-500">Username - 12/13/2026</h1>
-                    <img class="object-fit h-fit" src="https://media2.giphy.com/media/v1.Y2lkPTc5MGI3NjExbWNkZTltdGZtOTU0YmF0cTd0dnphd3dveGNraGVpc2hjd3Y2dzJiMCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/NcrhM3USM6TABpus85/giphy.gif">
+                <div class="">
+                    <h1 class="username font-semibold text-pink-500 text-center">Username - 12/13/2026</h1>
+                    <img class="object-fill lg:h-[20vh] lg:w-[20vh] rounded-2xl" src="https://media2.giphy.com/media/v1.Y2lkPTc5MGI3NjExZjR3ZXc1N2s4dHNzZzN3NHA3eGluYmpkM3JmZ3g0d3RkNDIzMWFpNiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/NcrhM3USM6TABpus85/giphy.gif">
                 </div>
 
                 <div class="flex flex-col">
-                    <p class="mt-[2vh] ml-2 content text-pink-500">Content here </p>   
-                    <div class="mt-auto">
+                    <p class="mt-[2vh] ml-2 text-4xl content text-pink-500">Content here </p>   
+                    <div class="mt-auto flex">
                         <button class="px-2 border border-red-500 rounded-2xl ml-5 bg-pink-400 text-pink-300 hover:text-pink-700 interestedButton">Interested: 0</button>
+                        <p class="ml-4 text-pink-500 font-bold">Top admirer:</p>
+                        <p class="ml-4 text-pink-500 admirer_text hidden">Name1</p>
+                        <p class="ml-4 text-pink-500 admirer_text hidden">Name2</p>
+                        <p class="ml-4 text-pink-500 admirer_text hidden">Name3</p>
                     </div>
                 </div>
                 

@@ -1,8 +1,27 @@
+import { animate } from 'https://esm.sh/animejs';
+
+const Gif = [
+    "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExajJjemR5MWFzMTAwNzVlMGE4dm15dmQzb2o4ZDNsa3UyNnRxd2lkcyZlcD12MV9naWZzX3NlYXJjaCZjdD1n/NcrhM3USM6TABpus85/giphy.gif",
+    "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExZ3JtMnJ4dXltcGdrNXFndGdsYXdjM2RtbmhjYnp3M3duZHVldW41ayZlcD12MV9naWZzX3NlYXJjaCZjdD1n/xLboopk72jUYhpnxaD/giphy.gif",
+    "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExdG8zanhtaHVwa2VjM2ozdWlwZHQweXVkY3IzeWo4eDFxajNvcmNiOCZlcD12MV9naWZzX3NlYXJjaCZjdD1n/15UbO1LY4O2Fxw8gnI/giphy.gif",
+    "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExZWV1eXhseHdqaGZ6ZXZ6cm5iOHdldTVsNW9hZ2pneGF4bWt3a3V3cCZlcD12MV9naWZzX3NlYXJjaCZjdD1n/Qw1wF6hnNRYixpdgmH/giphy.gif"
+]
+
+const HeartPointer = document.querySelector("#PointerFollower")
+const MainTitle = document.querySelector("#MainTitle")
+const PostContainer = document.querySelector("#PostContainer")
+
+const GifSelector = document.getElementById("GifSelector")
 let PostButton = document.getElementById("PostButton")
 let ContentInput = document.getElementById("ContentInput")
 
 let CardComponent = document.getElementById("CardComponent")
 let PostArea = document.getElementById("PostArea");
+
+let FirstFetch = true;
+let AdmirerRevealed = []
+let RenderedPost = []
+
 
 async function FetchAccount() {
     const Response = await fetch("Server/fetchAccount.php", {
@@ -23,7 +42,7 @@ async function FetchAccount() {
 }
 
 async function MakePost() {
-    if (PostArea === "") {
+    if (ContentInput.value === "") {
         window.alert("You have nothing to post about??")
         console.log("nothing to post")
         return;
@@ -36,7 +55,7 @@ async function MakePost() {
         },
         body : JSON.stringify({
             ['content'] : ContentInput.value,
-            ['gif_id'] : 1
+            ['gif_id'] : GifSelector.selectedIndex
         })
     })
 
@@ -63,13 +82,63 @@ async function InterestedPost(id) {
     });
 
     const Data = await Response.json();
-    console.log(Data);
-    FetchPost();
+
+    if (Data.status == "success") {
+        FetchPost();
+    }
+
+    RecheckViewedAdmirer()
 };
 
+async function FetchTopLiker(id) {
+    const AdmirerText = document.querySelectorAll(`#Post_${id} .admirer_text`)
+    const InterestedButton = document.querySelector(`#Post_${id} button`)
+
+    const Response = await fetch("Server/fetchAdmirer.php", {
+        method: "POST",
+        headers: {
+            "Content-Type" : "application/json"
+        },
+        body : JSON.stringify({
+            ['id'] : id,
+        })
+    });
+
+    const Data = await Response.json();
+
+    InterestedButton.innerText = `Interested: ${Data.interested_count}`
+
+    if (Data.like_data.length == 0) {
+        console.log("Length is 0")
+        AdmirerText[0].innerText = "No one 💔"
+        AdmirerText[0].classList.remove("hidden")
+    }
+
+    for (let i = 0; i < Data.like_data.length; i++) {
+        const Like = Data.like_data[i].TotalLike
+
+        console.log("Username: " + Data.like_data[i])
+        AdmirerText[i].innerText = Data.like_data[i].username + `(${Like})`
+        AdmirerText[i].classList.remove("hidden") 
+    }
+
+    if (AdmirerRevealed.includes(id)) return;
+    animate(AdmirerText, {
+        opacity: {from: 0, to: 1}
+    })
+    
+    AdmirerRevealed.push(id)
+}
+
+async function RecheckViewedAdmirer() {
+    AdmirerRevealed.forEach(PostId => {
+        FetchTopLiker(PostId)
+    });
+}
+
+
 async function FetchPost() {
-    console.log("Fetching post!")
-    const Response = await fetch("Server/fetchPost.php", {
+    const Response = await fetch("server/fetchPost.php", {
         method: "POST",
         headers: {
             'Content-Type': 'application/json',
@@ -83,19 +152,17 @@ async function FetchPost() {
     }
 
     const Posts = Data.posts
-    const AllCloned = PostArea.querySelectorAll(".cloned_card")
-    
-    console.log(AllCloned)
-    if (AllCloned) {
-        AllCloned.forEach(Card => {
-            Card.remove();
-        });
-    }
-
 
     Posts.forEach(Post => {
+        if (RenderedPost.includes(Post["id"])) return
+        RenderedPost.push(Post["id"])
+
         const Cloned = CardComponent.cloneNode(true);
-        Cloned.id = null;
+        const Image = Cloned.querySelector("img");
+
+        Image.src = Gif[Post["gif_id"]]
+
+        Cloned.id = `Post_${Post["id"]}`;
         Cloned.classList.remove("hidden");
         Cloned.classList.add("cloned_card")
         Cloned.querySelector('.content').innerText = Post["content"];
@@ -105,16 +172,70 @@ async function FetchPost() {
         Cloned.querySelector('.interestedButton').addEventListener("click", () => {
            InterestedPost(Post["id"])
         })
-        PostArea.appendChild(Cloned);
+
+        Cloned.addEventListener('mouseenter', () => {
+            FetchTopLiker(Post["id"]) 
+        })
+ 
+
+        if (FirstFetch) {
+            PostArea.appendChild(Cloned)
+            return
+        }
+
+        PostArea.prepend(Cloned)
     });
+    
+    FirstFetch = false
+}
+
+function intro(){
+    animate(PostButton, {
+        y : {from: -20, to: 0},
+        opacity : {from: 0, to: 1},
+        duration: 160,
+        ease: 'outQuad' 
+    })
+
+    animate(MainTitle, {
+        scale: 0.9,
+        loop: true,
+        alternate: true
+    })
+
+    ContentInput.addEventListener("input", () => {
+        animate(PostContainer, {
+            rotate: {from: 0, to: 1},
+            duration: 100,
+            alternate: true,
+            loop: 1,
+        })
+    })
+
     
 }
 
+function PointerFollowerThing(){
+    let EventUpdated = 0
+    document.addEventListener('mousemove', (event) => {
+        const x = event.clientX + 20;
+        const y = event.clientY - 20 + Math.sin(EventUpdated * 2);
 
+        HeartPointer.style.transform = `translate(${x}px, ${y}px)`;
+        EventUpdated += 1;
+
+    });
+}
 
 PostButton.disabled = true
 PostButton.innerText = "Create an account first!"
 
+PostButton.addEventListener('click', () => {
+    MakePost()
+})
+
 FetchAccount()
 FetchPost()
 
+intro()
+PointerFollowerThing()

@@ -24,6 +24,7 @@ if (!isset($_SESSION["timestamp_last_like"])) {
 };
 
 if ((time() - $_SESSION["timestamp_last_like"]) < 1) {
+    $statusData['status'] = 'failed';
     $statusData['reason'] = "Like ratelimited!";
     echo json_encode($statusData);
     exit();
