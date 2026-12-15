@@ -21,6 +21,66 @@ let FirstFetch = true;
 let AdmirerRevealed = []
 let RenderedPost = []
 
+function HeartEffect() {
+    const PointerFollower = document.getElementById("PointerFollower");
+    const Hearts = ["❤️", "💗", "💕", "💖"];
+    let PointerX = 0;
+    let PointerY = 0;
+    let FollowerX = 0;
+    let FollowerY = 0;
+    let FrameRequested = false;
+    let HasPointerPosition = false;
+
+    function MoveFollower() {
+        FollowerX += (PointerX - FollowerX) * 0.22;
+        FollowerY += (PointerY - FollowerY) * 0.22;
+        PointerFollower.style.transform = `translate3d(${FollowerX}px, ${FollowerY}px, 0)`;
+
+        if (Math.abs(PointerX - FollowerX) > 0.5 || Math.abs(PointerY - FollowerY) > 0.5) {
+            requestAnimationFrame(MoveFollower);
+        } else {
+            FrameRequested = false;
+        }
+    }
+
+    window.addEventListener("pointermove", (Event) => {
+        if (Event.pointerType === "touch") return;
+
+        PointerX = Event.clientX;
+        PointerY = Event.clientY;
+        if (!HasPointerPosition) {
+            FollowerX = PointerX;
+            FollowerY = PointerY;
+            HasPointerPosition = true;
+        }
+        PointerFollower.classList.add("is-visible");
+
+        if (!FrameRequested) {
+            FrameRequested = true;
+            requestAnimationFrame(MoveFollower);
+        }
+    });
+
+    window.addEventListener("pointerdown", (Event) => {
+        if (Event.button !== 0 || (Event.pointerType !== "mouse" && Event.pointerType !== "pen")) return;
+
+        for (let Index = 0; Index < 7; Index++) {
+            const Heart = document.createElement("span");
+            const Angle = (Math.PI * 2 * Index) / 7 + Math.random() * 0.35;
+            const Distance = 35 + Math.random() * 35;
+            Heart.className = "click-heart";
+            Heart.textContent = Hearts[Math.floor(Math.random() * Hearts.length)];
+            Heart.setAttribute("aria-hidden", "true");
+            Heart.style.setProperty("--heart-x", `${Math.cos(Angle) * Distance}px`);
+            Heart.style.setProperty("--heart-y", `${Math.sin(Angle) * Distance}px`);
+            Heart.style.left = `${Event.clientX}px`;
+            Heart.style.top = `${Event.clientY}px`;
+            document.body.appendChild(Heart);
+            Heart.addEventListener("animationend", () => Heart.remove(), { once: true });
+        }
+    });
+}
+
 
 async function FetchAccount() {
     const Response = await fetch("Server/fetchAccount.php", {
@@ -31,7 +91,7 @@ async function FetchAccount() {
     })
 
     const Data = await Response.json();
-    
+
     if (Data.status != "found") {
         return
     }
@@ -110,7 +170,7 @@ async function FetchTopLiker(id) {
 
     const Data = await Response.json();
 
-    InterestedButton.innerText = `Interested: ${Data.interested_count}`
+    InterestedButton.innerText = `❤️: ${Data.interested_count}`
 
     if (Data.like_data.length == 0) {
         console.log("Length is 0")
@@ -123,14 +183,14 @@ async function FetchTopLiker(id) {
 
         console.log("Username: " + Data.like_data[i])
         AdmirerText[i].innerText = Data.like_data[i].username + `(${Like})`
-        AdmirerText[i].classList.remove("hidden") 
+        AdmirerText[i].classList.remove("hidden")
     }
 
     if (AdmirerRevealed.includes(id)) return;
     animate(AdmirerText, {
         opacity: {from: 0, to: 1}
     })
-    
+
     AdmirerRevealed.push(id)
 }
 
@@ -150,7 +210,7 @@ async function FetchPost() {
     })
 
     const Data = await Response.json();
-    
+
     if (Data.status != "success") {
         return
     }
@@ -172,25 +232,24 @@ async function FetchPost() {
         Cloned.classList.add("cloned_card")
         Cloned.querySelector('.content').innerText = Post["content"];
         Cloned.querySelector('.username').innerText = Post["username"] + " - " + Post["timestamp"];
-        Cloned.querySelector('.interestedButton').innerText = "Interested: " + Post["interested"];
+        Cloned.querySelector('.interestedButton').innerText = "❤️: " + Post["interested"];
 
         Cloned.querySelector('.interestedButton').addEventListener("click", async () => {
-            const LoadingAnimation = animate(Cloned.querySelector('.interestedButton'), {
+            animate(Cloned.querySelector('.interestedButton'), {
                 opacity: {from: 0.5, to: 1},
                 loop: 2,
                 alternate: true,
                 duration: 200
             })
 
-           await InterestedPost(Post["id"])
+            await InterestedPost(Post["id"])
 
-        //    LoadingAnimation.cancel()
+            // LoadingAnimation.cancel()
         })
 
         Cloned.addEventListener('mouseenter', () => {
-            FetchTopLiker(Post["id"]) 
+            FetchTopLiker(Post["id"])
         })
- 
 
         Allcloned.push(Cloned)
 
@@ -208,7 +267,7 @@ async function FetchPost() {
         duration: 200,
         delay: stagger(100)
     })
-    
+
     FirstFetch = false
 }
 
@@ -217,7 +276,7 @@ function intro(){
         y : {from: -20, to: 0},
         opacity : {from: 0, to: 1},
         duration: 160,
-        ease: 'outQuad' 
+        ease: 'outQuad'
     })
 
     animate(MainTitle, {
@@ -248,9 +307,9 @@ PostButton.addEventListener('click', async () => {
         reverse: true,
         loop: 4
     })
-   
+
     await MakePost()
-    
+
 })
 
 FetchAccount()
