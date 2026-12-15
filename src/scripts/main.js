@@ -1,4 +1,4 @@
-import { animate } from 'https://esm.sh/animejs';
+import { animate, stagger } from 'https://esm.sh/animejs';
 
 const Gif = [
     "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExajJjemR5MWFzMTAwNzVlMGE4dm15dmQzb2o4ZDNsa3UyNnRxd2lkcyZlcD12MV9naWZzX3NlYXJjaCZjdD1n/NcrhM3USM6TABpus85/giphy.gif",
@@ -7,7 +7,6 @@ const Gif = [
     "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExZWV1eXhseHdqaGZ6ZXZ6cm5iOHdldTVsNW9hZ2pneGF4bWt3a3V3cCZlcD12MV9naWZzX3NlYXJjaCZjdD1n/Qw1wF6hnNRYixpdgmH/giphy.gif"
 ]
 
-const HeartPointer = document.querySelector("#PointerFollower")
 const MainTitle = document.querySelector("#MainTitle")
 const PostContainer = document.querySelector("#PostContainer")
 
@@ -66,7 +65,9 @@ async function MakePost() {
         return;
     }
 
-    FetchPost()
+    await FetchPost()
+
+    return true
 }
 
 async function InterestedPost(id) {
@@ -87,7 +88,10 @@ async function InterestedPost(id) {
         FetchPost();
     }
 
-    RecheckViewedAdmirer()
+    // RecheckViewedAdmirer()
+    FetchTopLiker(id)
+
+    return true
 };
 
 async function FetchTopLiker(id) {
@@ -152,6 +156,7 @@ async function FetchPost() {
     }
 
     const Posts = Data.posts
+    let Allcloned = []
 
     Posts.forEach(Post => {
         if (RenderedPost.includes(Post["id"])) return
@@ -169,14 +174,25 @@ async function FetchPost() {
         Cloned.querySelector('.username').innerText = Post["username"] + " - " + Post["timestamp"];
         Cloned.querySelector('.interestedButton').innerText = "Interested: " + Post["interested"];
 
-        Cloned.querySelector('.interestedButton').addEventListener("click", () => {
-           InterestedPost(Post["id"])
+        Cloned.querySelector('.interestedButton').addEventListener("click", async () => {
+            const LoadingAnimation = animate(Cloned.querySelector('.interestedButton'), {
+                opacity: {from: 0.5, to: 1},
+                loop: 2,
+                alternate: true,
+                duration: 200
+            })
+
+           await InterestedPost(Post["id"])
+
+        //    LoadingAnimation.cancel()
         })
 
         Cloned.addEventListener('mouseenter', () => {
             FetchTopLiker(Post["id"]) 
         })
  
+
+        Allcloned.push(Cloned)
 
         if (FirstFetch) {
             PostArea.appendChild(Cloned)
@@ -185,6 +201,13 @@ async function FetchPost() {
 
         PostArea.prepend(Cloned)
     });
+
+    console.log(Allcloned)
+    animate(Allcloned, {
+        opacity: {from: 0},
+        duration: 200,
+        delay: stagger(100)
+    })
     
     FirstFetch = false
 }
@@ -211,31 +234,26 @@ function intro(){
             loop: 1,
         })
     })
-
-    
-}
-
-function PointerFollowerThing(){
-    let EventUpdated = 0
-    document.addEventListener('mousemove', (event) => {
-        const x = event.clientX + 20;
-        const y = event.clientY - 20 + Math.sin(EventUpdated * 2);
-
-        HeartPointer.style.transform = `translate(${x}px, ${y}px)`;
-        EventUpdated += 1;
-
-    });
 }
 
 PostButton.disabled = true
 PostButton.innerText = "Create an account first!"
 
-PostButton.addEventListener('click', () => {
-    MakePost()
+PostButton.addEventListener('click', async () => {
+
+    const WaitingAnimation = animate(PostButton, {
+        opacity: {from: 1, to: 0.5},
+        alternate: true,
+        durating: 120,
+        reverse: true,
+        loop: 4
+    })
+   
+    await MakePost()
+    
 })
 
 FetchAccount()
 FetchPost()
-
 intro()
-PointerFollowerThing()
+HeartEffect()
