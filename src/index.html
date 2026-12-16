@@ -57,10 +57,11 @@
 
                             <p class="border-r pr-2 font-semibold">Mood? </p>
                             <select id="GifSelector" class="outline-0" id="language">
-                                <option value="js selected">Drakey</option>
-                                <option value="py">Looking for love</option>
-                                <option value="java">Cat</option>
-                                <option value="sql">Sad</option>
+                                <option selected>Drakey</option>
+                                <option>Looking for love</option>
+                                <option>Cat</option>
+                                <option>Sad</option>
+                                <option>Crying</option>
                             </select>
                         </div>
                     </div>
@@ -81,6 +82,7 @@
                     <p class="mt-[2vh] ml-2 text-4xl content text-pink-500">Content here </p>   
                     <div class="mt-auto flex mb-1">
                         <button class="px-2 border border-red-500 rounded-2xl ml-5 bg-pink-200 text-pink-300 hover:bg-pink-400 interestedButton">🩷: 0</button>
+                        <button class="px-2 border border-red-500 rounded-2xl ml-2 bg-pink-200 text-pink-300 hover:bg-pink-300 commentButton" type="button">💬: 0</button>
                         <p class="ml-4 text-pink-500 admirer_text hidden">Name1</p>
                         <p class="ml-4 text-pink-500 admirer_text hidden">Name2</p>
                         <p class="ml-4 text-pink-500 admirer_text hidden">Name3</p>
@@ -89,8 +91,22 @@
                 </div>
             </div>
 
-             
         </div>
+
+        <section id="CommentPanel" class="hidden fixed bottom-4 right-4 z-50 flex max-h-[75vh] w-[min(92vw,26rem)] flex-col overflow-hidden rounded-2xl border-2 border-pink-400 bg-pink-50 shadow-2xl" aria-labelledby="CommentTitle" aria-hidden="true">
+            <header class="flex items-start gap-3 border-b border-pink-200 bg-pink-200 p-4">
+                <div class="min-w-0 flex-1">
+                    <h2 id="CommentTitle" class="font-bold text-pink-700">Comments</h2>
+                    <p id="CommentPostLabel" class="truncate text-sm text-pink-600"></p>
+                </div>
+                <button id="CloseComments" class="rounded-lg px-2 text-xl leading-none text-pink-700 hover:bg-pink-300" type="button" aria-label="Close comments">&times;</button>
+            </header>
+            <div id="CommentList" class="flex min-h-24 flex-col gap-3 overflow-y-auto p-4" aria-live="polite"></div>
+            <form id="CommentForm" class="flex gap-2 border-t border-pink-200 p-3">
+                <input id="CommentInput" class="min-w-0 flex-1 rounded-lg border border-pink-300 bg-white px-3 py-2 text-pink-800 outline-none focus:border-pink-500" type="text" placeholder="Write a comment..." maxlength="280" aria-label="Write a comment">
+                <button class="rounded-lg bg-pink-500 px-4 py-2 font-semibold text-white hover:bg-pink-600" type="submit">Send</button>
+            </form>
+        </section>
 
     </body>
 </html>

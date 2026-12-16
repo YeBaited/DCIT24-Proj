@@ -4,11 +4,18 @@ const Gif = [
     "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExajJjemR5MWFzMTAwNzVlMGE4dm15dmQzb2o4ZDNsa3UyNnRxd2lkcyZlcD12MV9naWZzX3NlYXJjaCZjdD1n/NcrhM3USM6TABpus85/giphy.gif",
     "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExZ3JtMnJ4dXltcGdrNXFndGdsYXdjM2RtbmhjYnp3M3duZHVldW41ayZlcD12MV9naWZzX3NlYXJjaCZjdD1n/xLboopk72jUYhpnxaD/giphy.gif",
     "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExdG8zanhtaHVwa2VjM2ozdWlwZHQweXVkY3IzeWo4eDFxajNvcmNiOCZlcD12MV9naWZzX3NlYXJjaCZjdD1n/15UbO1LY4O2Fxw8gnI/giphy.gif",
-    "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExZWV1eXhseHdqaGZ6ZXZ6cm5iOHdldTVsNW9hZ2pneGF4bWt3a3V3cCZlcD12MV9naWZzX3NlYXJjaCZjdD1n/Qw1wF6hnNRYixpdgmH/giphy.gif"
+    "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExZWV1eXhseHdqaGZ6ZXZ6cm5iOHdldTVsNW9hZ2pneGF4bWt3a3V3cCZlcD12MV9naWZzX3NlYXJjaCZjdD1n/Qw1wF6hnNRYixpdgmH/giphy.gif",
+    "https://media.giphy.com/media/v1.Y2lkPWVjZjA1ZTQ3dXZzbGJ1Y25qZjhna3d4aHR6dG14NWxuaDZkdGF1NXRqdHJidHdnNyZlcD12MV9naWZzX3RyZW5kaW5nJmN0PWc/WF7boIogNoMYfyEMfJ/giphy.gif"
 ]
 
 const MainTitle = document.querySelector("#MainTitle")
 const PostContainer = document.querySelector("#PostContainer")
+const CommentPanel = document.querySelector("#CommentPanel")
+const CommentList = document.querySelector("#CommentList")
+const CommentPostLabel = document.querySelector("#CommentPostLabel")
+const CommentForm = document.querySelector("#CommentForm")
+const CommentInput = document.querySelector("#CommentInput")
+const CommentsByPost = new Map()
 
 const GifSelector = document.getElementById("GifSelector")
 let PostButton = document.getElementById("PostButton")
@@ -21,6 +28,92 @@ let FirstFetch = true;
 let AdmirerRevealed = []
 let RenderedPost = []
 let CurrentUsername = null
+
+function GetPostComments(postId) {
+    if (!CommentsByPost.has(postId)) {
+        CommentsByPost.set(postId, [
+            { username: "Avery", text: "This made me smile." },
+            { username: "Jordan", text: "Wishing you the best!" }
+        ])
+    }
+
+    return CommentsByPost.get(postId)
+}
+
+function RenderComments(postId) {
+    CommentList.replaceChildren()
+
+    const Comments = CommentsByPost.get(String(postId)) || []
+
+    if (Comments.length === 0) {
+        const EmptyMessage = document.createElement("p")
+        EmptyMessage.className = "text-sm italic text-pink-500"
+        EmptyMessage.textContent = "No comments yet."
+        CommentList.appendChild(EmptyMessage)
+    }
+
+    Comments.forEach(({ username, content }) => {
+        const Comment = document.createElement("article")
+        const Author = document.createElement("p")
+        const Message = document.createElement("p")
+
+        Comment.className = "rounded-xl border border-pink-200 bg-white p-3"
+        Author.className = "text-sm font-semibold text-pink-700"
+        Author.textContent = username
+        Message.className = "mt-1 break-words text-pink-800"
+        Message.textContent = content
+        Comment.append(Author, Message)
+        CommentList.appendChild(Comment)
+    })
+
+    const CommentButton = document.querySelector(`#Post_${postId} .commentButton`)
+    if (CommentButton) CommentButton.textContent = `💬: ${Comments.length}`
+}
+
+function SetCommentNotice(message) {
+    const Notice = document.createElement("p")
+    Notice.className = "text-sm text-pink-600"
+    Notice.textContent = message
+    CommentList.replaceChildren(Notice)
+}
+
+async function LoadComments(postId) {
+    try {
+        const Response = await fetch("Server/fetchComments.php", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ post_id: postId })
+        })
+        const Data = await Response.json()
+
+        if (!Response.ok || Data.status !== "success") {
+            throw new Error(Data.message || "Could not load comments.")
+        }
+
+        CommentsByPost.set(String(postId), Data.comments)
+        if (CommentPanel.dataset.postId === String(postId)) RenderComments(postId)
+    } catch (Error) {
+        if (CommentPanel.dataset.postId === String(postId)) {
+            SetCommentNotice("Could not load comments. Please try again.")
+        }
+        console.error("Could not load comments:", Error)
+    }
+}
+
+function OpenComments(postId, username) {
+    CommentPanel.dataset.postId = postId
+    CommentPostLabel.textContent = `On ${username}'s post`
+    SetCommentNotice("Loading comments...")
+    CommentPanel.classList.remove("hidden")
+    CommentPanel.setAttribute("aria-hidden", "false")
+    LoadComments(postId)
+    CommentInput.focus()
+}
+
+function CloseComments() {
+    CommentPanel.classList.add("hidden")
+    CommentPanel.setAttribute("aria-hidden", "true")
+}
 
 function HeartEffect() {
     const PointerFollower = document.getElementById("PointerFollower");
@@ -80,6 +173,50 @@ function HeartEffect() {
             Heart.addEventListener("animationend", () => Heart.remove(), { once: true });
         }
     });
+}
+
+function PopReactionHearts(Button) {
+    let IsAnimating = true;
+    const Heart = document.createElement("span");
+    const MainHeart = document.createElement("span");
+    const Fragments = [
+        { icon: "💗", x: "-30px", y: "-34px" },
+        { icon: "💕", x: "30px", y: "-34px" },
+        { icon: "💖", x: "-24px", y: "-78px" },
+        { icon: "❤️", x: "24px", y: "-78px" }
+    ];
+
+    Heart.className = "reaction-heart";
+    Heart.setAttribute("aria-hidden", "true");
+
+    function FollowButton() {
+        if (!IsAnimating) return;
+
+        const Bounds = Button.getBoundingClientRect();
+        Heart.style.left = `${Bounds.left + Bounds.width / 2}px`;
+        Heart.style.top = `${Bounds.top + Bounds.height / 2}px`;
+        requestAnimationFrame(FollowButton);
+    }
+
+    MainHeart.className = "reaction-heart-main";
+    MainHeart.textContent = "❤️";
+    Heart.appendChild(MainHeart);
+
+    Fragments.forEach(({ icon, x, y }) => {
+        const Fragment = document.createElement("span");
+        Fragment.className = "reaction-heart-fragment";
+        Fragment.textContent = icon;
+        Fragment.style.setProperty("--burst-x", x);
+        Fragment.style.setProperty("--burst-y", y);
+        Heart.appendChild(Fragment);
+    });
+
+    document.body.appendChild(Heart);
+    requestAnimationFrame(FollowButton);
+    MainHeart.addEventListener("animationend", () => {
+        IsAnimating = false;
+        Heart.remove();
+    }, { once: true });
 }
 
 
@@ -256,6 +393,12 @@ async function FetchPost() {
         Cloned.querySelector('.username').innerText = Post["username"] + " - " + Post["timestamp"];
         Cloned.querySelector('.interestedButton').innerText = "❤️: " + Post["interested"];
 
+        const CommentButton = Cloned.querySelector(".commentButton")
+        CommentButton.textContent = `💬: ${Post["comment_count"] || 0}`
+        CommentButton.addEventListener("click", () => {
+            OpenComments(Post["id"], Post["username"])
+        })
+
         const DeleteButton = Cloned.querySelector('.deleteButton');
         if (Post["username"] === CurrentUsername) {
             DeleteButton.classList.remove("hidden");
@@ -271,8 +414,20 @@ async function FetchPost() {
             });
         }
 
-        Cloned.querySelector('.interestedButton').addEventListener("click", async () => {
-            animate(Cloned.querySelector('.interestedButton'), {
+        const InterestedButton = Cloned.querySelector('.interestedButton');
+        let IsReacting = false;
+        InterestedButton.addEventListener("click", async () => {
+            if (IsReacting) return;
+
+            IsReacting = true;
+            InterestedButton.disabled = true;
+            PopReactionHearts(InterestedButton);
+            window.setTimeout(() => {
+                IsReacting = false;
+                InterestedButton.disabled = false;
+            }, 2000);
+
+            animate(InterestedButton, {
                 opacity: {from: 0.5, to: 1},
                 loop: 2,
                 alternate: true,
@@ -307,6 +462,45 @@ async function FetchPost() {
 
     FirstFetch = false
 }
+
+document.querySelector("#CloseComments").addEventListener("click", CloseComments)
+
+CommentForm.addEventListener("submit", async (Event) => {
+    Event.preventDefault()
+    const Text = CommentInput.value.trim()
+    const PostId = CommentPanel.dataset.postId
+    if (!Text || !PostId) return
+
+    const SubmitButton = CommentForm.querySelector("button[type='submit']")
+    SubmitButton.disabled = true
+
+    try {
+        const Response = await fetch("Server/makeComment.php", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ post_id: PostId, content: Text })
+        })
+        const Data = await Response.json()
+
+        if (!Response.ok || Data.status !== "success") {
+            throw new Error(Data.message || "Could not save your comment.")
+        }
+
+        const Comments = CommentsByPost.get(String(PostId)) || []
+        Comments.push(Data.comment)
+        CommentsByPost.set(String(PostId), Comments)
+        CommentInput.value = ""
+        RenderComments(PostId)
+    } catch (Error) {
+        SetCommentNotice(Error.message || "Could not save your comment. Please try again.")
+    } finally {
+        SubmitButton.disabled = false
+    }
+})
+
+document.addEventListener("keydown", (Event) => {
+    if (Event.key === "Escape" && !CommentPanel.classList.contains("hidden")) CloseComments()
+})
 
 function intro(){
     animate(PostButton, {
