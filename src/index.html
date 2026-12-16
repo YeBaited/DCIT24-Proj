@@ -11,8 +11,10 @@
     </head>
 
     <body class="bg-pink-100 overflow-x-hidden">
+
         <span id="PointerFollower" class="cursor-heart" aria-hidden="true">❤️</span>
         
+
         <div class="bg-pink-300 p-1 flex lg:text-2xl text-red-400"> <!-- Topbar container -->
             <h1 class="font-bold font-mono italic" id="MainTitle">CCAT-Love ❤️</h1>
 
@@ -31,43 +33,50 @@
 
         <div class="flex justify-center mt-5"> <!-- Posting area container -->
 
-            <div class="py-2 px-4 bg-pink-200 lg:w-[50%] rounded-xl border-2 border-pink-400 drop-shadow-xl drop-shadow-pink-300" id="PostContainer"> <!-- Ummm posting thingy container -->
-
-                <h1 class="text-center font-bold font-mono text-pink-400">Start looking for <span class="italic text-red-500">love?</span></h1>
-
-                <div class="border border-pink-300 p-1 rounded-xl">
-                    <textarea class="resize-none w-full h-[5vw] text-pink-400 outline-0" placeholder="What do you want the world to know?" id="ContentInput"></textarea>
+            <div class="relative isolate py-2 px-4 bg-pink-200 lg:w-[50%] rounded-xl border-2 border-pink-400 drop-shadow-xl drop-shadow-pink-300" id="PostContainer"> <!-- Ummm posting thingy container -->
+                <div class="ambient-hearts" aria-hidden="true">
+                    <span class="ambient-heart">♥</span>
+                    <span class="ambient-heart">♥</span>
+                    <span class="ambient-heart">♥</span>
+                    <span class="ambient-heart">♥</span>
+                    <span class="ambient-heart">♥</span>
                 </div>
-                
 
-                <div class="text-center mt-2 flex">
-                    <button class="bg-pink-100 px-6 text-xl rounded-2xl text-pink-400 border border-pink-400 hover:bg-pink-300" id="PostButton">Post as USERNAME</button>
+                <div class="relative z-10">
+                    <h1 class="text-center font-bold font-mono text-pink-400">Start looking for <span class="italic text-red-500">love?</span></h1>
 
-                    <div class="ml-auto flex text-pink-400 bg-pink-100 border border-pink-400 px-6 text-xl rounded-2xl hover:bg-pink-300">
-
-                        <p class="border-r pr-2 font-semibold">Mood? </p>
-                        <select id="GifSelector" class="outline-0" id="language">
-                            <option value="js selected">Drakey</option>
-                            <option value="py">Looking for love</option>
-                            <option value="java">Cat</option>
-                            <option value="sql">Sad</option>
-                        </select>
+                    <div class="border border-pink-300 p-1 rounded-xl">
+                        <textarea class="resize-none w-full h-[5vw] text-pink-400 outline-0" placeholder="What do you want the world to know?" id="ContentInput"></textarea>
                     </div>
-                    
-                </div>
                 
+
+                    <div class="text-center mt-2 flex">
+                        <button class="bg-pink-100 px-6 text-xl rounded-2xl text-pink-400 border border-pink-400 hover:bg-pink-300" id="PostButton">Post as USERNAME</button>
+
+                        <div class="ml-auto flex text-pink-400 bg-pink-100 border border-pink-400 px-6 text-xl rounded-2xl hover:bg-pink-300">
+
+                            <p class="border-r pr-2 font-semibold">Mood? </p>
+                            <select id="GifSelector" class="outline-0" id="language">
+                                <option value="js selected">Drakey</option>
+                                <option value="py">Looking for love</option>
+                                <option value="java">Cat</option>
+                                <option value="sql">Sad</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
             </div>
             
         </div>
 
         <div class="mt-5 flex flex-row justify-center flex-wrap w-fit ml-auto mr-auto [overflow-anchor:none]" id="PostArea"> <!-- all post sutff idk -->
             
-            <div class="flex flex-wrap  bg-pink-200 overflow-hidden w-[35vw] rounded-3xl mx-2 border-2 border-pink-400 mt-2 drop-shadow-2xl drop-pink-200 hidden" id="CardComponent"> <!-- da main card -->
-                <div>
-                    <img class="object-fill lg:h-[20vh] lg:w-[20vh]" src="https://media2.giphy.com/media/v1.Y2lkPTc5MGI3NjExZjR3ZXc1N2s4dHNzZzN3NHA3eGluYmpkM3JmZ3g0d3RkNDIzMWFpNiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/NcrhM3USM6TABpus85/giphy.gif">
+            <div class="grid grid-cols-[minmax(0,20vh)_minmax(0,1fr)] items-stretch bg-pink-200 overflow-hidden w-[min(90vw,35rem)] rounded-3xl mx-2 border-2 border-pink-400 mt-2 drop-shadow-2xl drop-pink-200 hidden" id="CardComponent"> <!-- da main card -->
+                <div class="min-h-[20vh]">
+                    <img class="h-full w-full object-cover" src="https://media2.giphy.com/media/v1.Y2lkPTc5MGI3NjExZjR3ZXc1N2s4dHNzZzN3NHA3eGluYmpkM3JmZ3g0d3RkNDIzMWFpNiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/NcrhM3USM6TABpus85/giphy.gif">
                 </div>
 
-                <div class="flex flex-col">
+                <div class="flex min-w-0 flex-col">
                     <h1 class="username font-semibold italic text-pink-500 text-left ml-2">Username - 12/13/2026</h1>
                     <p class="mt-[2vh] ml-2 text-4xl content text-pink-500">Content here </p>   
                     <div class="mt-auto flex mb-1">
@@ -75,18 +84,13 @@
                         <p class="ml-4 text-pink-500 admirer_text hidden">Name1</p>
                         <p class="ml-4 text-pink-500 admirer_text hidden">Name2</p>
                         <p class="ml-4 text-pink-500 admirer_text hidden">Name3</p>
+                        <button class="ml-auto mr-2 px-2 border border-red-500 rounded-2xl text-red-500 hover:bg-red-100 deleteButton hidden" type="button" aria-label="Delete post">Delete</button>
                     </div>
                 </div>
             </div>
 
-            
-
-
-            
+             
         </div>
-
-        
-
 
     </body>
 </html>

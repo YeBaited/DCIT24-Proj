@@ -27,6 +27,60 @@
     will-change: transform, opacity;
 }
 
+.ambient-hearts {
+    position: absolute;
+    inset: -1.25rem;
+    z-index: 0;
+    pointer-events: none;
+}
+
+.ambient-heart {
+    position: absolute;
+    color: #ec4899;
+    font-size: 1.1rem;
+    opacity: .35;
+    animation: heart-drift 6s ease-in-out infinite;
+}
+
+.ambient-heart:nth-child(1) {
+    top: 2%;
+    left: 15%;
+    --drift-x: 12px;
+    --drift-y: -16px;
+}
+
+.ambient-heart:nth-child(2) {
+    top: 15%;
+    right: 8%;
+    animation-delay: -1.8s;
+    --drift-x: -10px;
+    --drift-y: -12px;
+}
+
+.ambient-heart:nth-child(3) {
+    top: 62%;
+    left: 1%;
+    animation-delay: -3.2s;
+    --drift-x: -12px;
+    --drift-y: 10px;
+}
+
+.ambient-heart:nth-child(4) {
+    right: 2%;
+    bottom: 8%;
+    animation-delay: -4.4s;
+    --drift-x: 10px;
+    --drift-y: 12px;
+}
+
+.ambient-heart:nth-child(5) {
+    bottom: -3%;
+    left: 44%;
+    animation-delay: -2.6s;
+    --drift-x: -8px;
+    --drift-y: 14px;
+}
+
 @keyframes heart-pop {
     0% {
         opacity: 1;
@@ -40,6 +94,26 @@
     100% {
         opacity: 0;
         transform: translate(calc(-50% + var(--heart-x)), calc(-50% + var(--heart-y))) scale(1.25) rotate(18deg);
+    }
+}
+
+@keyframes heart-drift {
+    0%,
+    100% {
+        opacity: .2;
+        transform: translate(0, 0) rotate(-8deg) scale(.9);
+    }
+
+    50% {
+        opacity: .65;
+        transform: translate(var(--drift-x), var(--drift-y)) rotate(10deg) scale(1.05);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ambient-heart {
+        animation: none;
+        opacity: .35;
     }
 }
 

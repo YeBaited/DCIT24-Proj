@@ -20,6 +20,7 @@ let PostArea = document.getElementById("PostArea");
 let FirstFetch = true;
 let AdmirerRevealed = []
 let RenderedPost = []
+let CurrentUsername = null
 
 function HeartEffect() {
     const PointerFollower = document.getElementById("PointerFollower");
@@ -96,6 +97,7 @@ async function FetchAccount() {
         return
     }
 
+    CurrentUsername = Data.name
     PostButton.disabled = false
     PostButton.innerText = "Post as " + Data["name"]
 }
@@ -153,6 +155,26 @@ async function InterestedPost(id) {
 
     return true
 };
+
+async function DeletePost(id) {
+    if (!window.confirm("Delete this post? This cannot be undone.")) return;
+
+    const Response = await fetch("Server/deletePost.php", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ id })
+    });
+
+    const Data = await Response.json();
+    if (Data.status !== "success") {
+        window.alert(Data.reason || "Could not delete this post.");
+        return;
+    }
+
+    document.getElementById(`Post_${id}`)?.remove();
+}
 
 async function FetchTopLiker(id) {
     const AdmirerText = document.querySelectorAll(`#Post_${id} .admirer_text`)
@@ -234,6 +256,21 @@ async function FetchPost() {
         Cloned.querySelector('.username').innerText = Post["username"] + " - " + Post["timestamp"];
         Cloned.querySelector('.interestedButton').innerText = "❤️: " + Post["interested"];
 
+        const DeleteButton = Cloned.querySelector('.deleteButton');
+        if (Post["username"] === CurrentUsername) {
+            DeleteButton.classList.remove("hidden");
+            DeleteButton.addEventListener("click", async () => {
+                DeleteButton.disabled = true;
+                try {
+                    await DeletePost(Post["id"]);
+                } catch (error) {
+                    window.alert("Could not reach the server to delete this post.");
+                } finally {
+                    DeleteButton.disabled = false;
+                }
+            });
+        }
+
         Cloned.querySelector('.interestedButton').addEventListener("click", async () => {
             animate(Cloned.querySelector('.interestedButton'), {
                 opacity: {from: 0.5, to: 1},
@@ -312,7 +349,11 @@ PostButton.addEventListener('click', async () => {
 
 })
 
-FetchAccount()
-FetchPost()
 intro()
 HeartEffect()
+
+FetchAccount()
+    .catch(error => console.error("Could not load account data:", error))
+    .finally(() => {
+        FetchPost().catch(error => console.error("Could not load posts:", error))
+    })
